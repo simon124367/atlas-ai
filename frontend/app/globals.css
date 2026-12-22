@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme {
+  --color-bg: #121315;
+  --color-surface: #17181a;
+  --color-raised: #1f2124;
+  --color-line: #2b2e32;
+  --color-ink: #ecebe6;
+  --color-soft: #a3a7ae;
+  --color-faint: #82878f;
+  --color-accent: #e0a458;
+  --color-up: #45b86c;
+  --color-down: #ef6b69;
+  --color-warn: #f0b13c;
+  --color-s1: #338ced;
+  --color-s2: #e76624;
+  --color-s3: #00a888;
+  --color-s4: #d28e05;
+  --color-s5: #e24d8b;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-bg); }
+  body { font-size: 14px; line-height: 1.5; color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  button, a, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: #e0a45840; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+  .grid > * { min-width: 0; }
+  .overflow-x-auto, .overflow-auto { position: relative; } /* keeps screen-reader text inside scrolling tables */
+  * { scrollbar-width: thin; scrollbar-color: #3a3e44 transparent; }
+}
+
+@layer components {
+  /* Figures: slightly condensed, fixed-width digits, so columns line up like a terminal's. */
+  .num { font-variant-numeric: tabular-nums lining-nums; font-stretch: 90%; }
+  .field { @apply rounded-md border border-line bg-bg px-3 py-2 text-ink placeholder:text-faint; }
+  .field:hover { border-color: #3d4147; }
+  .btn { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-raised px-3 py-1.5 text-[13px] font-medium text-ink transition-colors; }
+  .btn:hover:not(:disabled) { background: #282b2f; }
+  .btn:disabled, .btn-primary:disabled { opacity: .45; }
+  .btn-primary { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-[#1a1408] transition-colors; }
+  .btn-primary:hover:not(:disabled) { background: #edb56d; }
+  .link { @apply underline decoration-line underline-offset-3 transition-colors hover:decoration-accent; }
+  .icon-btn { @apply grid size-8 shrink-0 place-items-center rounded-md text-soft transition-colors hover:bg-raised hover:text-ink; }
+  .tbl { @apply w-full border-collapse text-[13px]; }
+  .tbl th { @apply whitespace-nowrap border-b border-line px-3 py-2 text-left font-medium text-soft; }
+  .tbl td { @apply border-b border-line/60 px-3 py-2; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl .r { text-align: right; }
+  .skeleton { background: linear-gradient(90deg, #1c1e21 25%, #26292d 50%, #1c1e21 75%) 0 0 / 300% 100%; animation: sweep 1.6s linear infinite; @apply rounded-sm; }
+}
+@keyframes sweep { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+@media print { nav, header { display: none !important; } }

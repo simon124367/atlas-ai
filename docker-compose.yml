@@ -1,0 +1,29 @@
+# docker compose up --build    then open http://localhost:3000
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: atlas, POSTGRES_PASSWORD: "${ATLAS_INTERNAL_TOKEN:?Set ATLAS_INTERNAL_TOKEN in .env to any long random text (letters and digits)}", POSTGRES_DB: atlas }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U atlas"], interval: 5s, retries: 12 }
+  cache:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://atlas:${ATLAS_INTERNAL_TOKEN}@db:5432/atlas
+      REDIS_URL: redis://cache:6379/0
+    depends_on: { db: { condition: service_healthy }, cache: { condition: service_started } }
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    environment:
+      ATLAS_API_URL: http://api:8000
+      ATLAS_INTERNAL_TOKEN: ${ATLAS_INTERNAL_TOKEN}
+      ATLAS_PASSWORD: ${ATLAS_PASSWORD:-}
+      ATLAS_HTTPS: ${ATLAS_HTTPS:-false}
+    ports: ["127.0.0.1:3000:3000"]   # only this computer; change to 3000:3000 to share it, and set a password first
+    depends_on: [api]
+    restart: unless-stopped
+volumes: { db: {} }
